@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1094250363871",
+    "project_id": "telead-app-f204f",
+    "storage_bucket": "telead-app-f204f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1094250363871:android:0b52ee4d719d9f7c7fe26a",
+        "android_client_info": {
+          "package_name": "com.technexus.telead_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFFAPdbL-BXwbZawqRQe2q47TeerMuSmc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
