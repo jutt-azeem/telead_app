@@ -62,7 +62,6 @@ class DefaultFirebaseOptions {
     projectId: 'telead-app-f204f',
     storageBucket: 'telead-app-f204f.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBGHRdc_JeM_zX6OwQueGteBiD6ZcGA10Y',
     appId: '1:1094250363871:ios:8151f0a0a6ee489c7fe26a',
