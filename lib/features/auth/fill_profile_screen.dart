@@ -1,13 +1,14 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/arrow_button.dart';
 import 'create_pin_screen.dart';
-
-
 
 class FillProfileScreen extends StatefulWidget {
   const FillProfileScreen({super.key});
@@ -25,6 +26,7 @@ class _FillProfileScreenState extends State<FillProfileScreen> {
   final _phone = TextEditingController();
   String? _gender;
   DateTime? _dobDate;
+  Uint8List? _photo;
   bool _loading = false;
 
   @override
@@ -41,6 +43,34 @@ class _FillProfileScreenState extends State<FillProfileScreen> {
     _email.dispose();
     _phone.dispose();
     super.dispose();
+  }
+
+  void _message(String text) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // Gallery se photo chunna (choti size mein, taake Firestore mein aa jaye)
+  Future<void> _pickPhoto() async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 300,
+        maxHeight: 300,
+        imageQuality: 70,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.length > 500000) {
+        _message('Photo is too large. Choose a smaller one.');
+        return;
+      }
+      setState(() => _photo = bytes);
+    } catch (e) {
+      if (!mounted) return;
+      _message('Error: $e');
+    }
   }
 
   Future<void> _pickDob() async {
@@ -73,6 +103,7 @@ class _FillProfileScreenState extends State<FillProfileScreen> {
         'phone': _phone.text.trim(),
         'dob': _dobDate == null ? null : Timestamp.fromDate(_dobDate!),
         'gender': _gender,
+        if (_photo != null) 'photoBase64': base64Encode(_photo!),
         'biometricEnabled': false,
         'interests': [],
         'language': 'English',
@@ -85,11 +116,45 @@ class _FillProfileScreenState extends State<FillProfileScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error: $e')));
+      _message('Error: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Widget _avatar() {
+    return GestureDetector(
+      onTap: _pickPhoto,
+      child: Stack(
+        children: [
+          ClipOval(
+            child: Container(
+              width: 100,
+              height: 100,
+              color: Colors.white,
+              child: _photo != null
+                  ? Image.memory(_photo!, fit: BoxFit.cover)
+                  : Padding(
+                padding: const EdgeInsets.all(10),
+                child: Image.asset('assets/images/logo.jpg',
+                    fit: BoxFit.contain),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                  color: Color(0xFF167F71), shape: BoxShape.circle),
+              child: const Icon(Icons.edit_outlined,
+                  color: Colors.white, size: 18),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -116,27 +181,7 @@ class _FillProfileScreenState extends State<FillProfileScreen> {
                   ],
                 ),
                 const SizedBox(height: 32),
-                Stack(
-                  children: [
-                    const CircleAvatar(
-                      radius: 50,
-                      backgroundColor: Color(0xFFE8F1FF),
-                      child:
-                      Icon(Icons.person, size: 60, color: Colors.white),
-                    ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                            color: Color(0xFF167F71), shape: BoxShape.circle),
-                        child: const Icon(Icons.edit_outlined,
-                            color: Colors.white, size: 18),
-                      ),
-                    ),
-                  ],
-                ),
+                _avatar(),
                 const SizedBox(height: 32),
                 AppTextField(
                     hint: 'Full Name',
