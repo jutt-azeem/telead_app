@@ -3,9 +3,9 @@ import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/arrow_button.dart';
 import '../../core/widgets/social_row.dart';
+import 'fill_profile_screen.dart';
 import 'auth_service.dart';
 import 'login_screen.dart';
-import '../home/home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -51,7 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // Day 03: yahan Fill Profile screen aayegi
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const FillProfileScreen()),
           (_) => false,
     );
   }

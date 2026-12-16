@@ -5,6 +5,8 @@ import '../../core/widgets/arrow_button.dart';
 import '../../core/widgets/social_row.dart';
 import 'auth_service.dart';
 import 'register_screen.dart';
+
+import 'forgot_password_screen.dart';
 import '../home/home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -127,7 +129,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text('Remember Me', style: AppTheme.body(14)),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () {}, // Day 03: Forgot Password
+                    onTap: () {
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()));
+                    },
                     child: Text('Forgot Password?',
                         style: AppTheme.body(14, color: AppColors.primary)),
                   ),

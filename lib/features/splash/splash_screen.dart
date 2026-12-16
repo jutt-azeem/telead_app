@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/theme/app_theme.dart';
+import '../auth/biometric_lock.dart';
+import '../home/home_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -14,14 +16,22 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      // Day 02: yahan auth state check hoga
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-      );
-    });
+    _openNext();
+  }
+
+  Future<void> _openNext() async {
+    await Future.delayed(const Duration(seconds: 2));
+    // Firebase se pata karo ke user pehle se login hai ya nahi
+    final user = await FirebaseAuth.instance.authStateChanges().first;
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => user == null
+            ? const OnboardingScreen()
+            : const BiometricLock(child: HomeScreen()),
+      ),
+    );
   }
 
   @override
@@ -46,19 +56,6 @@ class _SplashScreenState extends State<SplashScreen> {
                 Icons.play_circle_fill, size: 90, color: AppColors.white),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _NextPlaceholder extends StatelessWidget {
-  const _NextPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text('Onboarding (Day 02)', style: AppTheme.heading(24)),
       ),
     );
   }
