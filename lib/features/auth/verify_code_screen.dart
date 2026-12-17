@@ -85,6 +85,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     CongratsDialog.show(
       context,
       icon: Icons.verified_user_rounded,
+      image: 'assets/images/congrats_lock.png',
       title: 'Congratulations',
       message: 'Demo complete. Use Via Email to reset your real password.',
       onDone: () => navigator.popUntil((route) => route.isFirst),
