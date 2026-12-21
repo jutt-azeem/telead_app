@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/course/course_details_screen.dart';
+import '../../features/course/mentor_details_screen.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_text.dart';
 import '../data/providers.dart';
@@ -82,6 +84,10 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
     showCourseFilterSheet(context, categories: cats);
   }
 
+  void _open(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
   @override
   Widget build(BuildContext context) {
     final filter = ref.watch(courseFilterProvider);
@@ -140,7 +146,8 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
               ),
               const SizedBox(height: 20),
               Expanded(
-                  child: isCourses ? _courseList(courses) : _mentorList(mentors)),
+                  child:
+                  isCourses ? _courseList(courses) : _mentorList(mentors)),
             ],
           ),
         ),
@@ -157,7 +164,8 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
       itemCount: list.length,
       itemBuilder: (_, i) => CourseListCard(
         course: list[i],
-        onTap: () => widget.onCourseTap?.call(list[i]),
+        onTap: () =>
+            _open(CourseDetailsScreen(courseId: list[i].id)),
       ),
     ),
   );
@@ -171,7 +179,7 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
       itemCount: list.length,
       itemBuilder: (_, i) => MentorTile(
         mentor: list[i],
-        onTap: () => widget.onMentorTap?.call(list[i]),
+        onTap: () => _open(MentorDetailsScreen(list[i].id)),
       ),
     ),
   );
