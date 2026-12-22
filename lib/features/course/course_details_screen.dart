@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'course_widgets.dart';
 import 'mentor_details_screen.dart';
 import 'reviews_screens.dart';
+import '../payment/payment_screen.dart';
 
 Stream<List<Json>> lessonsOf(String id) => db
     .collection('courses/$id/lessons')
@@ -74,16 +75,14 @@ class CurriculumScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           children: [Box(child: Curriculum(courseId))]),
       bottomNavigationBar: BigButton(
-          'Enroll Course',
-              () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Payment coming on Day 7'))))));
+          'Enroll Course', () => openPayment(context, courseId))));
 }
 
 /// Screen 24
 class CourseDetailsScreen extends StatefulWidget {
   const CourseDetailsScreen({super.key, required this.courseId, this.onEnroll});
   final String courseId;
-  final void Function(Json course)? onEnroll; // Day 7: payment screen
+  final void Function(Json course)? onEnroll;
   @override
   State<CourseDetailsScreen> createState() => _CourseDetailsState();
 }
@@ -154,9 +153,13 @@ class _CourseDetailsState extends State<CourseDetailsScreen> {
         bottomNavigationBar: Live<bool>(enrolledIn(id), (enrolled) {
           return BigButton(enrolled ? 'Already Enrolled' : 'Enroll Course',
                   () async {
-                if (enrolled || widget.onEnroll == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(enrolled ? 'You are enrolled' : 'Payment coming on Day 7')));
+                if (enrolled) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('You are enrolled')));
+                  return;
+                }
+                if (widget.onEnroll == null) {
+                  await openPayment(context, id);
                   return;
                 }
                 final c = await db.doc('courses/$id').get();
