@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import '../constants/course_colors.dart';
+import '../../features/my_courses/my_courses_screen.dart';
 import '../../features/payment/transactions_screen.dart';
 
 /// Bottom navigation bar (Home, My Courses, Inbox, Transaction, Profile).
-/// Home and Transaction are built; other tabs come in later days.
+/// Inbox and Profile come in later days.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   const AppBottomNav({super.key, this.currentIndex = 0});
+
+  void _open(BuildContext context, Widget page) {
+    final route = MaterialPageRoute(builder: (_) => page);
+    // From Home we push; between other tabs we replace, so Home stays below.
+    if (currentIndex == 0) {
+      Navigator.push(context, route);
+    } else {
+      Navigator.pushReplacement(context, route);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +34,10 @@ class AppBottomNav extends StatelessWidget {
       unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
       onTap: (i) {
         if (i == currentIndex) return;
-        if (i == 3) {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const TransactionsScreen()));
+        if (i == 1) {
+          _open(context, const MyCoursesScreen());
+        } else if (i == 3) {
+          _open(context, const TransactionsScreen());
         } else if (i == 0 && Navigator.canPop(context)) {
           Navigator.pop(context);
         } else {
