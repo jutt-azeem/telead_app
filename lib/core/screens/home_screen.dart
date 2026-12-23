@@ -9,9 +9,10 @@ import '../widgets/filter_chip_item.dart';
 import '../widgets/promo_banner.dart';
 import '../widgets/section_header.dart';
 import 'category_screen.dart';
-import 'popular_courses_screen.dart';
 import 'search_screen.dart';
-import 'top_mentors_screen.dart';
+import 'courses_list_screen.dart';
+import 'notifications_screen.dart';
+import 'my_bookmark_screen.dart';
 
 /// Screen 16 - Home
 class HomeScreen extends StatefulWidget {
@@ -66,6 +67,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _circleIcon(IconData icon, VoidCallback onTap) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.teal, width: 2)),
+      child: Icon(icon, color: AppColors.teal),
+    ),
+  );
+
   Widget _header() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 24),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -76,12 +89,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('What Would you like to learn Today?\nSearch Below.', style: AppTextStyles.body),
         ]),
       ),
-      Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.teal, width: 2)),
-        child: const Icon(Icons.notifications_none, color: AppColors.teal),
-      ),
+      _circleIcon(Icons.bookmark_border, () => _go(const MyBookmarkScreen())),
+      const SizedBox(width: 12),
+      _circleIcon(Icons.notifications_none, () => _go(const NotificationsScreen())),
     ]),
   );
 
@@ -112,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _popularSection(List courses) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SectionHeader(title: 'Popular Courses', onSeeAll: () => _go(const PopularCoursesScreen())),
+      child: SectionHeader(title: 'Popular Courses', onSeeAll: () => _go(const CoursesListScreen())),
     ),
     const SizedBox(height: 14),
     SizedBox(
@@ -153,7 +163,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _mentorsSection() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SectionHeader(title: 'Top Mentor', onSeeAll: () => _go(const TopMentorsScreen())),
+      child: SectionHeader(
+          title: 'Top Mentor',
+          onSeeAll: () => _go(const CoursesListScreen(initialTab: SearchTab.mentors))),
     ),
     const SizedBox(height: 16),
     SizedBox(
