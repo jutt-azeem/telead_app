@@ -1,8 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../course/certificate_pdf.dart';
 import 'enrollment_repository.dart';
 import 'ui.dart';
+
+typedef _Certificate = ({
+String name,
+String date,
+DateTime? completedAt,
+String id,
+String mentor,
+});
 
 /// Screen 38
 class CertificateScreen extends StatelessWidget {
@@ -14,7 +23,7 @@ class CertificateScreen extends StatelessWidget {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  Future<({String name, String date, String id, String mentor})> _load() async {
+  Future<_Certificate> _load() async {
     final db = FirebaseFirestore.instance;
     final uid = EnrollmentRepository().uid;
     final enrollmentId = '${uid}_${course.courseId}';
@@ -34,9 +43,40 @@ class CertificateScreen extends StatelessWidget {
     return (
     name: (user?['fullName'] ?? 'Student') as String,
     date: d == null ? '-' : '${_months[d.month - 1]} ${d.day}, ${d.year}',
+    completedAt: d,
     id: tx.docs.isEmpty ? enrollmentId : tx.docs.first.id,
     mentor: (mentor?['name'] ?? 'Telead Mentor') as String,
     );
+  }
+
+  Future<void> _download(BuildContext context, _Certificate c) async {
+    final messenger = ScaffoldMessenger.of(context);
+    void message(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+
+    final completedAt = c.completedAt;
+    if (completedAt == null) {
+      message('Completion date nahi mili (completedAt)');
+      return;
+    }
+    // Verification record. Fail ho to bhi PDF banegi.
+    FirebaseFirestore.instance.collection('certificates').doc(c.id).set({
+      'userId': EnrollmentRepository().uid,
+      'studentName': c.name,
+      'courseTitle': course.title,
+      'completedAt': Timestamp.fromDate(completedAt),
+    }).catchError((Object e) => message('Verification record save nahi hua'));
+
+    try {
+      await shareCertificate(
+        studentName: c.name,
+        courseTitle: course.title,
+        certificateId: c.id,
+        completedAt: completedAt,
+      );
+    } catch (e) {
+      message('PDF nahi bani: $e');
+    }
   }
 
   Widget _line(String t, double size, {Color color = navy, bool bold = false}) =>
@@ -59,7 +99,7 @@ class CertificateScreen extends StatelessWidget {
     child: Scaffold(
       backgroundColor: bg,
       appBar: appBar(course.title),
-      body: FutureBuilder(
+      body: FutureBuilder<_Certificate>(
         future: _load(),
         builder: (context, snap) {
           if (snap.hasError) {
@@ -105,11 +145,7 @@ class CertificateScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            BigButton('Download Certificate', () {
-              // TODO Day 9: generate the PDF here.
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('PDF download is coming soon')));
-            }),
+            BigButton('Download Certificate', () => _download(context, c)),
           ]);
         },
       ),

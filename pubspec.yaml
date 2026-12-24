@@ -25,6 +25,7 @@ dependencies:
   barcode_widget: ^2.0.5
   pdf: ^3.14.0
   printing: ^6.0.0
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
