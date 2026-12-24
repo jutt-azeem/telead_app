@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../course/course_completed_dialog.dart';
+import '../course/video_player_screen.dart';
 import 'enrollment_repository.dart';
 import 'certificate_screen.dart';
 import 'ui.dart';
@@ -13,20 +16,87 @@ class LessonsScreen extends StatefulWidget {
 }
 
 class _LessonsScreenState extends State<LessonsScreen> {
+  static const _testVideo =
+      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+
   final _repo = EnrollmentRepository();
   late final _lessons = _repo.lessons(widget.course.courseId);
   late final _done = _repo.completedIds(widget.course.courseId);
   String _query = '';
+  bool _opening = false;
 
-  // TODO Day 9: open the video player here and mark complete when it ends.
-  Future<void> _play(Lesson lesson, List<Lesson> all) async {
+  void _message(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _play(Lesson lesson, List<Lesson> all, Set<String> done) async {
+    if (_opening) return;
+    _opening = true;
     try {
-      await _repo.completeLesson(widget.course.courseId, lesson.id, all);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Progress not saved: $e')));
+      final db = FirebaseFirestore.instance;
+      final courseId = widget.course.courseId;
+      final enrollment =
+      db.collection('enrollments').doc('${_repo.uid}_$courseId');
+
+      // Video ka link aur pichli position. Na milein to test video.
+      var url = _testVideo;
+      var startAt = Duration.zero;
+      try {
+        final data = (await db
+            .collection('courses')
+            .doc(courseId)
+            .collection('lessons')
+            .doc(lesson.id)
+            .get())
+            .data();
+        final saved = (await enrollment.get()).data();
+        final link = data?['videoUrl'] as String?;
+        if (link != null && link.isNotEmpty) url = link;
+        if (saved?['lastWatchedLessonId'] == lesson.id) {
+          final seconds = (saved?['lastPositionSeconds'] as num?) ?? 0;
+          startAt = Duration(seconds: seconds.toInt());
+        }
+      } catch (e) {
+        debugPrint('Lesson data not loaded: $e');
       }
+      if (!mounted) return;
+
+      final watched = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VideoPlayerScreen(
+            title: lesson.title,
+            videoUrl: url,
+            startAt: startAt,
+            onSavePosition: (p) {
+              enrollment.set({
+                'lastWatchedLessonId': lesson.id,
+                'lastPositionSeconds': p.inSeconds,
+              }, SetOptions(merge: true)).catchError(
+                      (Object e) => debugPrint('Position not saved: $e'));
+            },
+          ),
+        ),
+      );
+      if (watched != true) return;
+
+      final finishedNow = !done.contains(lesson.id) &&
+          all.every((x) => x.id == lesson.id || done.contains(x.id));
+      await _repo.completeLesson(courseId, lesson.id, all);
+
+      if (finishedNow && mounted) {
+        await showCourseCompletedDialog(
+          context,
+          // TODO: yahan Write Review screen (33) kholni hai.
+          onWriteReview: (rating) => _message('Review screen abhi jorni hai'),
+        );
+      }
+    } catch (e) {
+      _message('Progress not saved: $e');
+    } finally {
+      _opening = false;
     }
   }
 
@@ -86,7 +156,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
       final ticked = !finished && done.contains(l.id);
       rows.add(ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-        onTap: open ? () => _play(l, all) : null,
+        onTap: open ? () => _play(l, all, done) : null,
         leading: CircleAvatar(
             radius: 23,
             backgroundColor: soft,
@@ -143,7 +213,9 @@ class _LessonsScreenState extends State<LessonsScreen> {
           Expanded(
             child: BigButton(
                 finished ? 'Start Course Again' : 'Continue Courses',
-                all.isEmpty ? null : () => _play(all[finished ? 0 : next], all)),
+                all.isEmpty
+                    ? null
+                    : () => _play(all[finished ? 0 : next], all, done)),
           ),
         ]),
       ),
