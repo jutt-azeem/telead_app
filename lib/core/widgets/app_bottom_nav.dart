@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../constants/course_colors.dart';
+import '../screens/inbox_screen.dart';
 import '../../features/my_courses/my_courses_screen.dart';
 import '../../features/payment/transactions_screen.dart';
 
 /// Bottom navigation bar (Home, My Courses, Inbox, Transaction, Profile).
-/// Inbox and Profile come in later days.
+/// Profile comes in later days.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   const AppBottomNav({super.key, this.currentIndex = 0});
@@ -36,6 +37,8 @@ class AppBottomNav extends StatelessWidget {
         if (i == currentIndex) return;
         if (i == 1) {
           _open(context, const MyCoursesScreen());
+        } else if (i == 2) {
+          _open(context, const InboxScreen());
         } else if (i == 3) {
           _open(context, const TransactionsScreen());
         } else if (i == 0 && Navigator.canPop(context)) {
