@@ -43,6 +43,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
       // Video ka link aur pichli position. Na milein to test video.
       var url = _testVideo;
       var startAt = Duration.zero;
+      var transcript = '';
       try {
         final data = (await db
             .collection('courses')
@@ -54,6 +55,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
         final saved = (await enrollment.get()).data();
         final link = data?['videoUrl'] as String?;
         if (link != null && link.isNotEmpty) url = link;
+        transcript = data?['transcriptSummary'] as String? ?? '';
         if (saved?['lastWatchedLessonId'] == lesson.id) {
           final seconds = (saved?['lastPositionSeconds'] as num?) ?? 0;
           startAt = Duration(seconds: seconds.toInt());
@@ -70,6 +72,9 @@ class _LessonsScreenState extends State<LessonsScreen> {
             title: lesson.title,
             videoUrl: url,
             startAt: startAt,
+            courseId: courseId,
+            lessonId: lesson.id,
+            transcript: transcript,
             onSavePosition: (p) {
               enrollment.set({
                 'lastWatchedLessonId': lesson.id,

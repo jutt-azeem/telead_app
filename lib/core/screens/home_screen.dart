@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/course_colors.dart';
 import '../constants/app_text_styles.dart';
 import '../data/dummy_data.dart';
+import '../widgets/ai_widgets.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/app_search_field.dart';
 import '../widgets/course_card.dart';
@@ -57,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 24),
             _categoriesSection(),
             const SizedBox(height: 24),
+            _recommendedSection(),
+            const SizedBox(height: 24),
             _popularSection(courses),
             const SizedBox(height: 24),
             _mentorsSection(),
@@ -66,6 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget _recommendedSection() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionHeader(title: 'Recommended For You', onSeeAll: () => _go(const CoursesListScreen())),
+      const SizedBox(height: 14),
+      RecommendedCourses(onTap: (_) => _go(const CoursesListScreen())),
+    ]),
+  );
 
   Widget _circleIcon(IconData icon, VoidCallback onTap) => GestureDetector(
     onTap: onTap,

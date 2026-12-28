@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import '../../core/widgets/ai_widgets.dart';
 
 /// Screen 41. Pops with `true` if the lesson was watched (95% or more).
 class VideoPlayerScreen extends StatefulWidget {
@@ -10,12 +11,18 @@ class VideoPlayerScreen extends StatefulWidget {
     required this.videoUrl,
     this.startAt = Duration.zero,
     this.onSavePosition,
+    this.courseId = '',
+    this.lessonId = '',
+    this.transcript = '',
   });
 
   final String title;
   final String videoUrl;
   final Duration startAt;
   final ValueChanged<Duration>? onSavePosition;
+  final String courseId;
+  final String lessonId;
+  final String transcript;
 
   @override
   State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
@@ -63,6 +70,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       _lastSaved = v.position.inSeconds;
       widget.onSavePosition?.call(v.position);
     }
+  }
+
+  void _summary() {
+    _c.pause();
+    showAiSummary(context,
+        courseId: widget.courseId,
+        lessonId: widget.lessonId,
+        transcript: widget.transcript);
   }
 
   void _close() {
@@ -118,6 +133,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     child: Text(widget.title,
                         overflow: TextOverflow.ellipsis,
                         style: white.copyWith(fontSize: 18))),
+                TextButton.icon(
+                    onPressed: _summary,
+                    icon: const Icon(Icons.auto_awesome, color: Colors.white),
+                    label: const Text('AI Summary', style: white)),
               ]),
             ),
             if (_c.value.isInitialized)
