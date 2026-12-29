@@ -3,9 +3,9 @@ import '../constants/course_colors.dart';
 import '../screens/inbox_screen.dart';
 import '../../features/my_courses/my_courses_screen.dart';
 import '../../features/payment/transactions_screen.dart';
+import '../../features/profile/profile_screen.dart';
 
 /// Bottom navigation bar (Home, My Courses, Inbox, Transaction, Profile).
-/// Profile comes in later days.
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   const AppBottomNav({super.key, this.currentIndex = 0});
@@ -35,17 +35,17 @@ class AppBottomNav extends StatelessWidget {
       unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800),
       onTap: (i) {
         if (i == currentIndex) return;
-        if (i == 1) {
+        if (i == 0) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+        } else if (i == 1) {
           _open(context, const MyCoursesScreen());
         } else if (i == 2) {
           _open(context, const InboxScreen());
         } else if (i == 3) {
           _open(context, const TransactionsScreen());
-        } else if (i == 0 && Navigator.canPop(context)) {
-          Navigator.pop(context);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('This tab will be built in a later day')));
+        } else if (i == 4) {
+          _open(context,
+              const ProfileScreen(bottomNav: AppBottomNav(currentIndex: 4)));
         }
       },
       items: const [
