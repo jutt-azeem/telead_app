@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+
+match /users/{userId} {
+allow read, write: if request.auth != null && request.auth.uid == userId;
+
+match /notifications/{notificationId} {
+allow read, write: if request.auth != null && request.auth.uid == userId;
+}
+
+match /cards/{cardId} {
+allow read, write: if request.auth != null && request.auth.uid == userId;
+}
+}
+
+match /courses/{document=**} {
+allow read: if request.auth != null;
+allow write: if false;
+}
+
+match /mentors/{mentorId} {
+allow read: if request.auth != null;
+allow update: if request.auth != null
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
+&& request.resource.data.followers.toSet()
+    .difference(resource.data.get('followers', []).toSet()).hasOnly([request.auth.uid])
+&& resource.data.get('followers', []).toSet()
+    .difference(request.resource.data.followers.toSet()).hasOnly([request.auth.uid]);
+}
+
+match /bookmarks/{userId} {
+allow read, write: if request.auth != null && request.auth.uid == userId;
+}
+
+match /reviews/{reviewId} {
+allow read: if request.auth != null;
+allow create, update: if request.auth != null
+&& request.resource.data.userId == request.auth.uid
+&& reviewId == request.auth.uid + '_' + request.resource.data.courseId;
+}
+
+match /enrollments/{enrollmentId} {
+allow read: if request.auth != null
+&& (enrollmentId.matches(request.auth.uid + '_.*')
+|| resource.data.userId == request.auth.uid);
+allow create: if request.auth != null
+&& request.resource.data.userId == request.auth.uid
+&& enrollmentId == request.auth.uid + '_' + request.resource.data.courseId
+&& request.resource.data.status == 'ongoing';
+allow update: if request.auth != null
+&& resource.data.userId == request.auth.uid
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+['completedLessonIds', 'lastWatchedLessonId', 'lastPositionSeconds',
+'progressPercent', 'status', 'completedAt'])
+&& request.resource.data.status in ['ongoing', 'completed'];
+}
+
+match /transactions/{txId} {
+allow read: if request.auth != null
+&& resource.data.userId == request.auth.uid;
+allow create: if request.auth != null
+&& request.resource.data.userId == request.auth.uid
+&& request.resource.data.txId == txId
+&& request.resource.data.status == 'paid'
+&& request.resource.data.amount is number;
+}
+
+match /certificates/{certificateId} {
+allow get: if request.auth != null;
+allow create: if request.auth != null
+&& request.resource.data.userId == request.auth.uid;
+allow update: if request.auth != null
+&& resource.data.userId == request.auth.uid
+&& request.resource.data.userId == request.auth.uid;
+}
+
+match /chats/{chatId} {
+allow read, write: if request.auth != null
+&& chatId.matches(request.auth.uid + '_.*');
+
+match /messages/{msgId} {
+allow read, write: if request.auth != null
+&& chatId.matches(request.auth.uid + '_.*');
+}
+}
+}
+}
