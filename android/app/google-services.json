@@ -12,7 +12,20 @@
           "package_name": "com.technexus.telead_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1094250363871-hv3md1e2ind1cu3s1qn2et6k21te4ch1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.technexus.telead_app",
+            "certificate_hash": "5c91511dedb1689162c2c2d59c5dd9437f482c09"
+          }
+        },
+        {
+          "client_id": "1094250363871-0tu9fu60ifkd0idrbodgeij7nj6vbqk0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAFFAPdbL-BXwbZawqRQe2q47TeerMuSmc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1094250363871-0tu9fu60ifkd0idrbodgeij7nj6vbqk0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1094250363871-oq77sv88gm5sr64g4k0osc5te76e54o1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.technexus.teleadApp"
+              }
+            }
+          ]
         }
       }
     }

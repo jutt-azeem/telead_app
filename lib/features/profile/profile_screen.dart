@@ -4,6 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../auth/lets_you_in_screen.dart';
 import 'edit_profile_screen.dart';
 import 'invite_friends_screen.dart';
 import 'language_screen.dart';
@@ -89,6 +90,15 @@ class ProfileScreen extends StatelessWidget {
   void _open(BuildContext context, Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
+  Future<void> _logout(BuildContext context) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    await FirebaseAuth.instance.signOut();
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LetsYouInScreen()),
+          (route) => false,
+    );
+  }
+
   Widget _tile(IconData icon, String title, VoidCallback onTap,
       {String? trailing}) =>
       ListTile(
@@ -108,7 +118,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser!;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return const SizedBox.shrink();
     return Scaffold(
       backgroundColor: kBg,
       appBar: AppBar(
@@ -137,10 +148,8 @@ class ProfileScreen extends StatelessWidget {
                     color: kNavy)),
             Text(user.email ?? '', textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            _tile(Icons.person_outline, 'Edit Profile', () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const EditProfileScreen()));
-            }),
+            _tile(Icons.person_outline, 'Edit Profile',
+                    () => _open(context, const EditProfileScreen())),
             _tile(Icons.account_balance_wallet_outlined, 'Payment Option',
                     () => _open(context, const PaymentOptionsScreen())),
             _tile(Icons.notifications_none, 'Notifications',
@@ -156,12 +165,7 @@ class ProfileScreen extends StatelessWidget {
             _tile(Icons.help_outline, 'Help Center', () => _soon(context)),
             _tile(Icons.mail_outline, 'Invite Friends',
                     () => _open(context, const InviteFriendsScreen())),
-            _tile(Icons.logout, 'Logout', () async {
-              await FirebaseAuth.instance.signOut();
-              if (context.mounted) {
-                Navigator.of(context).popUntil((r) => r.isFirst);
-              }
-            }),
+            _tile(Icons.logout, 'Logout', () => _logout(context)),
           ]);
         },
       ),

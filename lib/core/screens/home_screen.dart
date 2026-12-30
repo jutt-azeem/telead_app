@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../constants/course_colors.dart';
 import '../constants/app_text_styles.dart';
@@ -96,7 +98,21 @@ class _HomeScreenState extends State<HomeScreen> {
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Hi, Ronald A. Martin', style: AppTextStyles.heading.copyWith(fontSize: 24)),
+          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .doc(FirebaseAuth.instance.currentUser?.uid)
+                .snapshots(),
+            builder: (context, snap) {
+              final name = snap.data?.data()?['fullName'] ??
+                  FirebaseAuth.instance.currentUser?.displayName ??
+                  'Student';
+              return Text('Hi, $name',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.heading.copyWith(fontSize: 24));
+            },
+          ),
           const SizedBox(height: 6),
           Text('What Would you like to learn Today?\nSearch Below.', style: AppTextStyles.body),
         ]),
