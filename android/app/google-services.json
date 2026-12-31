@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "1094250363871-mnt3sf8ah9iuo40j9cr15g5i9af1jagq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.technexus.telead_app",
+            "certificate_hash": "218f870efa1f31bc7bce6418b194f71d5a788108"
+          }
+        },
+        {
           "client_id": "1094250363871-0tu9fu60ifkd0idrbodgeij7nj6vbqk0.apps.googleusercontent.com",
           "client_type": 3
         }
